@@ -43,6 +43,10 @@ env/
 .DS_Store
 Thumbs.db
 
+#folders
+storage_data/
+
+
 # Logs y datos locales
 *.log
 *.sqlite

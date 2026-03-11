@@ -4,6 +4,9 @@ from flask import Flask, request, jsonify
 from slack_bolt import App as BoltApp
 from slack_bolt.adapter.flask import SlackRequestHandler
 
+from handlers import register_mention_handlers
+from storage import init_storage
+
 flask_app = Flask(__name__)
 
 bolt_app = BoltApp(
@@ -11,12 +14,10 @@ bolt_app = BoltApp(
     signing_secret=os.environ.get("SLACK_SIGNING_SECRET", ""),
 )
 
+init_storage()
+register_mention_handlers(bolt_app)
+
 handler = SlackRequestHandler(bolt_app)
-
-
-@bolt_app.message("hello")
-def reply_hello(say):
-    say("¡Hola!")
 
 
 @flask_app.route("/health", methods=["GET"])

@@ -1,13 +1,19 @@
 # dataBot
 
-Bot de Slack con Flask y Bolt, dockerizado. Incluye un endpoint de salud para verificar que el servicio está en marcha.
+Bot de Slack (Flask + Bolt) que actúa como compañero de trabajo: recibe y guarda archivos por mención, lista lo guardado y envía archivos cuando se los piden. Todas las interacciones son por **@dataBot** + petición.
 
 ## Requisitos previos
 
 - Crear una app en [api.slack.com/apps](https://api.slack.com/apps) (From scratch).
-- En **OAuth & Permissions** agregar los scopes del bot (p. ej. `chat:write`, `files:write`, `files:read`).
+- En **OAuth & Permissions** agregar los scopes del bot:
+  - `chat:write`
+  - `files:write`
+  - `files:read`
+  - `channels:history` (canales públicos donde está el bot)
+  - `groups:history` (canales privados donde está el bot)
 - **Install to Workspace** y copiar el **Bot User OAuth Token** (`xoxb-...`).
 - En **Basic Information** → **App Credentials** copiar el **Signing Secret**.
+- En **Event Subscriptions**: activar y suscribir **Bot Events** a `app_mention`. Request URL: `https://tu-dominio/slack/events` (en desarrollo usar ngrok).
 
 ## Variables de entorno
 
@@ -19,6 +25,8 @@ cp .env.example .env
 
 - `SLACK_BOT_TOKEN`: Bot User OAuth Token de la app.
 - `SLACK_SIGNING_SECRET`: Signing Secret de la app (para verificar peticiones de Slack).
+- `DATABOT_STORAGE_ROOT`: (opcional) Carpeta donde se guardan los archivos. Por defecto: `dataBot/storage_data`.
+- `DATABOT_DATABASE_PATH`: (opcional) Ruta del SQLite de índice. Por defecto: `{STORAGE_ROOT}/index.db`.
 
 ## Ejecución local
 
@@ -52,4 +60,12 @@ Respuesta esperada (200):
 {"status":"ok","service":"dataBot"}
 ```
 
-Para que el bot reaccione a mensajes en Slack (p. ej. al escribir "hello" y que responda "¡Hola!"), hay que configurar **Event Subscriptions** en api.slack.com y apuntar la Request URL a tu instancia pública (p. ej. `https://tu-dominio/slack/events`). En desarrollo se puede usar un túnel como ngrok.
+## Uso en Slack
+
+Todas las interacciones son por mención **@dataBot** y luego la petición:
+
+- **Guardar:** Adjuntá un archivo (PDF, DOCX, DOC, XLSX, XLS, imágenes) y escribí por ejemplo: *@dataBot guardá esto*.
+- **Listar:** *@dataBot qué tenés* o *@dataBot listar archivos*.
+- **Recibir un archivo:** *@dataBot mandame el informe.pdf* (o parte del nombre).
+
+Los archivos se guardan en disco por canal y fecha; el índice es SQLite.
